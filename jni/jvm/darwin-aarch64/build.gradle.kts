@@ -32,7 +32,7 @@ val canBuildHere = OperatingSystem.current().isMacOsX
 val nativeOutputDir = layout.buildDirectory.dir("jni-native/$classifier")
 val cmakeBuildDir = layout.buildDirectory.dir("cmake-jni/$classifier")
 
-val configureJniLibrary by tasks.registering(Exec::class) {
+val configureJniLibrary = tasks.register<Exec>("configureJniLibrary") {
     group = "build"
     description = "cmake-configures libschnorr256k1_jni for $classifier."
     onlyIf { canBuildHere }
@@ -57,7 +57,7 @@ val configureJniLibrary by tasks.registering(Exec::class) {
     )
 }
 
-val buildJniLibrary by tasks.registering(Exec::class) {
+val buildJniLibrary = tasks.register<Exec>("buildJniLibrary") {
     group = "build"
     description = "Builds libschnorr256k1_jni.dylib for $classifier."
     onlyIf { canBuildHere }

@@ -1,0 +1,38 @@
+#!/bin/bash
+
+GREEN='\033[0;32m'
+NO_COLOR='\033[0m'
+
+echo "*********************************************************"
+echo "Running git pre-push hook."
+echo "*********************************************************"
+echo ""
+echo "Java Version: "
+echo "$JAVA_HOME"
+java -version
+echo "Running test... "
+
+# Kotlin/Native builds only the host's targets: Linux runs linuxX64, macOS the Apple ones.
+case "$(uname -s)" in
+    Darwin) NATIVE_TASKS=":schnorr256k1:macosArm64Test :schnorr256k1:compileTestKotlinIosArm64 :schnorr256k1:compileTestKotlinIosSimulatorArm64 :schnorr256k1:compileTestKotlinIosX64" ;;
+    *) NATIVE_TASKS=":schnorr256k1:linuxX64Test" ;;
+esac
+
+TASKS=":schnorr256k1:jvmTest :schnorr256k1:testAndroidHostTest $NATIVE_TASKS :schnorr256k1:jsNodeTest :schnorr256k1:compileTestKotlinWasmJs :schnorr256k1:compileCommonMainKotlinMetadata :schnorr256k1:compileNativeMainKotlinMetadata"
+
+# Explicit, so a warningsAsErrors=false in ~/.gradle/gradle.properties cannot turn it off here.
+./gradlew -PwarningsAsErrors=true $TASKS
+
+status=$?
+
+if [ "$status" = 0 ] ; then
+    echo "All test passed."
+    exit 0
+else
+    echo "*********************************************************"
+    echo 1>&2 "Compiler warnings or tests failed"
+    printf "Run ${GREEN}./gradlew $TASKS${NO_COLOR}\n"
+    printf "and fix what fails before pushing...\n"
+    echo "*********************************************************"
+    exit 1
+fi
