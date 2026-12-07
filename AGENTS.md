@@ -9,7 +9,11 @@ the C BIP-340 Schnorr library on secp256k1, which is a git submodule here (`libs
 git submodule update --init --recursive
 ./gradlew :schnorr256k1:jvmTest
 ./gradlew :schnorr256k1:linuxX64Test      # macOS: macosArm64Test / macosX64Test
+./gradlew installGitHook                  # pre-push: the tests above plus Android host, JS and Wasm compiles
 ```
+
+Compiler warnings are errors on every target (`-PwarningsAsErrors=false` turns that off while
+iterating locally; the pre-push hook always sets it to `true`).
 
 ## Remotes and pull requests
 
