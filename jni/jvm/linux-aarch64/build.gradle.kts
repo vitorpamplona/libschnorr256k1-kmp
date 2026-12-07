@@ -46,7 +46,7 @@ val canBuildHere = hostIsLinuxArm64 || (hostIsLinuxX64 && hasAarch64CrossToolcha
 val nativeOutputDir = layout.buildDirectory.dir("jni-native/$classifier")
 val cmakeBuildDir = layout.buildDirectory.dir("cmake-jni/$classifier")
 
-val configureJniLibrary by tasks.registering(Exec::class) {
+val configureJniLibrary = tasks.register<Exec>("configureJniLibrary") {
     group = "build"
     description = "cmake-configures libschnorr256k1_jni for $classifier."
     onlyIf { canBuildHere }
@@ -77,7 +77,7 @@ val configureJniLibrary by tasks.registering(Exec::class) {
     commandLine(args)
 }
 
-val buildJniLibrary by tasks.registering(Exec::class) {
+val buildJniLibrary = tasks.register<Exec>("buildJniLibrary") {
     group = "build"
     description = "Builds libschnorr256k1_jni.so for $classifier."
     onlyIf { canBuildHere }

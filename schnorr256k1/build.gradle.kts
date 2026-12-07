@@ -125,7 +125,7 @@ kotlin {
         val targetName = this.name
         compilations.getByName("main") {
             cinterops {
-                val schnorr256k1 by creating {
+                create("schnorr256k1") {
                     defFile(project.file("src/nativeInterop/cinterop/schnorr256k1.def"))
                     includeDirs(libschnorrDir.resolve("include"))
                     extraOpts(
@@ -159,7 +159,7 @@ kotlin {
         androidMain {}
         nativeMain {}
         jsMain {}
-        val wasmJsMain by getting {
+        getByName("wasmJsMain") {
             dependencies {
                 implementation(libs.kotlinx.browser)
             }
@@ -346,7 +346,7 @@ val androidJniLibsDir = layout.buildDirectory.dir("jniLibs")
 val resolvedAndroidNdk = resolveAndroidNdkDir()
 val androidNdkToolchain = resolvedAndroidNdk?.resolve("build/cmake/android.toolchain.cmake")
 
-val buildAndroidJniLibs by tasks.registering {
+val buildAndroidJniLibs = tasks.register("buildAndroidJniLibs") {
     group = "build"
     description = "Builds the JNI shared library for all Android ABIs."
 }
